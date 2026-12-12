@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Inventory: install backend",
+      "type": "shell",
+      "command": "${workspaceFolder}\\backend\\.venv\\Scripts\\python.exe -m pip install -r requirements-dev.txt",
+      "options": { "cwd": "${workspaceFolder}\\backend" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Inventory: migrate database",
+      "type": "shell",
+      "command": "${workspaceFolder}\\backend\\.venv\\Scripts\\alembic.exe upgrade head",
+      "options": { "cwd": "${workspaceFolder}\\backend" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Inventory: run API",
+      "type": "shell",
+      "command": "${workspaceFolder}\\backend\\.venv\\Scripts\\uvicorn.exe app.main:app --reload",
+      "options": { "cwd": "${workspaceFolder}\\backend" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Inventory: test backend",
+      "type": "shell",
+      "command": "${workspaceFolder}\\backend\\.venv\\Scripts\\pytest.exe",
+      "options": { "cwd": "${workspaceFolder}\\backend" },
+      "problemMatcher": []
+    }
+  ]
+}
