@@ -12,18 +12,16 @@ FastAPI -> services -> repositories -> SQLAlchemy -> PostgreSQL 16
 ## Vercel deployment
 
 ```text
-Vercel static frontend (Vite)
-          |
-          | HTTPS / JSON, VITE_API_URL
-          v
-Vercel Python serverless function (FastAPI)
-          |
-          | PostgreSQL + SSL, NullPool
-          v
-Neon PostgreSQL (pooled connection string)
+One Vercel project (Services)
+    ├── /, /products, ... -> Vite frontend service
+    └── /api, /health, /docs -> FastAPI backend service
+                                  |
+                                  | PostgreSQL + SSL, NullPool
+                                  v
+                             Neon PostgreSQL
 ```
 
-The frontend and backend are separate Vercel projects rooted at `frontend` and `backend` in the same repository. Vercel auto-detects the supported Python runtime from the FastAPI entrypoint; the backend config sets its function duration and rewrite. Run Alembic from a trusted local environment against Neon before deploying the API.
+The root `vercel.json` declares both services and routes requests by path. Import the repository as one Vercel project with the project root left at the repository root. The frontend calls the backend through same-origin `/api` paths. Run Alembic from a trusted local environment against Neon before deploying. Vercel Services are currently in Beta.
 
 ## Backend boundaries
 

@@ -92,7 +92,7 @@ npm run build
 
 ## Deployment on Vercel
 
-The application deploys as two Vercel projects from this repository: a Python serverless API and a static Vite frontend. Neon PostgreSQL hosts the persistent database.
+Deploy the frontend and backend together as **one Vercel project** using Vercel Services (Beta). The root [`vercel.json`](vercel.json) declares a Vite frontend service and a FastAPI backend service. It routes `/api`, `/health`, `/docs`, and `/openapi.json` to FastAPI; all other paths go to the frontend. Neon PostgreSQL hosts the database.
 
 1. **Create and initialize Neon.** Create a Neon project and copy its pooled PostgreSQL connection string. From the repository root, activate the backend virtual environment, set the connection string in the current terminal, and run Alembic:
 
@@ -105,12 +105,11 @@ The application deploys as two Vercel projects from this repository: a Python se
 
    This creates the schema and loads the sample data. Keep the Neon URL private; do not save it in source control. See [the Neon migration guide](backend/scripts/migrate_neon.md).
 
-2. **Deploy the backend.** Create a Vercel project connected to this repository with root directory `backend`. Vercel detects the Python runtime from the FastAPI function entrypoint; `backend/vercel.json` sets a 30-second function duration and routes requests to it. Add these environment variables:
+2. **Import the repository once.** Create one Vercel project connected to this repository. Leave the project root directory at the repository root; do not set it to `frontend` or `backend`. The root `vercel.json` configures both services. Set these project environment variables:
    - `DATABASE_URL`: the Neon pooled connection string
-   - `CORS_ORIGINS`: `http://localhost:5173` initially; add the deployed frontend URL after step 3
+   - `CORS_ORIGINS`: include the deployed project origin, such as `https://your-inventory.vercel.app`
+   - Leave `VITE_API_URL` unset in Vercel so the frontend uses same-origin `/api` requests. Its localhost fallback is for local Vite development.
 
-3. **Deploy the frontend.** Create a second Vercel project from the same repository with root directory `frontend`. Set `VITE_API_URL` to the deployed backend URL, for example `https://your-inventory-api.vercel.app`, then deploy.
-
-4. **Allow the frontend origin.** Set `CORS_ORIGINS` in the backend Vercel project to the deployed frontend origin, such as `https://your-inventory-ui.vercel.app` (comma-separate additional origins if needed), and redeploy the backend.
+3. **Deploy and verify.** Deploy the project and check `https://your-inventory.vercel.app/`, `/health`, and `/docs`. Both services share the same project domain; no second Vercel project or separate API URL is needed.
 
 The backend expects migrations to be run manually from a trusted local environment; it does not migrate Neon during serverless startup.
